@@ -1,0 +1,11 @@
+// Prisma schema: https://pris.ly/d/prisma-schema
+// Add models below, then run `docker compose exec app npx prisma migrate dev --name <change>`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

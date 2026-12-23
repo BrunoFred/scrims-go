@@ -5,14 +5,32 @@
     "cpLimit": 1500
   },
   {
+    "id": "mega-great",
+    "name": "Mega Great League",
+    "cpLimit": 1500,
+    "allowMega": true
+  },
+  {
     "id": "ultra",
     "name": "Ultra League",
     "cpLimit": 2500
   },
   {
+    "id": "mega-ultra",
+    "name": "Mega Ultra League",
+    "cpLimit": 2500,
+    "allowMega": true
+  },
+  {
     "id": "master",
     "name": "Master League",
     "cpLimit": null
+  },
+  {
+    "id": "mega-master",
+    "name": "Mega Master League",
+    "cpLimit": null,
+    "allowMega": true
   },
   {
     "id": "paw",

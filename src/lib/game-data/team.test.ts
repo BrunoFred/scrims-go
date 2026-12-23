@@ -72,10 +72,15 @@ test("enforces which Pokémon are legal", () => {
   assert.deepEqual(messages("paw", team(azumarill)), [
     "Azumarill is not allowed in Paw Cup",
   ]);
+});
 
+test("Megas are only legal in the Mega leagues and Paw Cup", () => {
   const mega = getPokemon("houndoom_mega")!;
-  assert.ok(!legalPokemon(formats.find((f) => f.id === "master")!).includes(mega));
-  assert.ok(legalPokemon(formats.find((f) => f.id === "paw")!).includes(mega));
+  const allowing = formats.filter((format) => legalPokemon(format).includes(mega));
+  assert.deepEqual(
+    allowing.map((format) => format.id),
+    ["mega-great", "mega-ultra", "mega-master", "paw"],
+  );
 });
 
 test("rejects unknown ids, wrong moves and repeated charged moves", () => {

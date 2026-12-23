@@ -1,9 +1,3 @@
--- CreateEnum
-CREATE TYPE "AvailabilityStatus" AS ENUM ('OPEN', 'MATCHED', 'CANCELLED');
-
--- CreateEnum
-CREATE TYPE "ChallengeStatus" AS ENUM ('PENDING', 'ACCEPTED', 'DECLINED');
-
 -- CreateTable
 CREATE TABLE "Player" (
     "id" UUID NOT NULL,
@@ -45,7 +39,7 @@ CREATE TABLE "Availability" (
     "playerId" UUID NOT NULL,
     "startsAt" TIMESTAMPTZ(3) NOT NULL,
     "endsAt" TIMESTAMPTZ(3) NOT NULL,
-    "status" "AvailabilityStatus" NOT NULL DEFAULT 'OPEN',
+    "status" TEXT NOT NULL DEFAULT 'OPEN',
 
     CONSTRAINT "Availability_pkey" PRIMARY KEY ("id")
 );
@@ -66,7 +60,7 @@ CREATE TABLE "Challenge" (
     "teamId" UUID,
     "formatId" TEXT NOT NULL,
     "startsAt" TIMESTAMPTZ(3) NOT NULL,
-    "status" "ChallengeStatus" NOT NULL DEFAULT 'PENDING',
+    "status" TEXT NOT NULL DEFAULT 'PENDING',
     "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Challenge_pkey" PRIMARY KEY ("id")

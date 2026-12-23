@@ -57,19 +57,13 @@ model TeamPokemon {
   @@unique([teamId, slot])
 }
 
-enum AvailabilityStatus {
-  OPEN
-  MATCHED
-  CANCELLED
-}
-
 // A window of time in which a player can play.
 model Availability {
-  id       String             @id @default(uuid(7)) @db.Uuid
-  playerId String             @db.Uuid
-  startsAt DateTime           @db.Timestamptz(3)
-  endsAt   DateTime           @db.Timestamptz(3) // after startsAt, checked by the database
-  status   AvailabilityStatus @default(OPEN)
+  id       String   @id @default(uuid(7)) @db.Uuid
+  playerId String   @db.Uuid
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt   DateTime @db.Timestamptz(3) // after startsAt, checked by the database
+  status   String   @default("OPEN") // AvailabilityStatus in src/lib/enums.ts
 
   player     Player               @relation(fields: [playerId], references: [id])
   formats    AvailabilityFormat[]
@@ -89,22 +83,16 @@ model AvailabilityFormat {
   @@id([availabilityId, formatId])
 }
 
-enum ChallengeStatus {
-  PENDING
-  ACCEPTED
-  DECLINED
-}
-
 model Challenge {
-  id             String          @id @default(uuid(7)) @db.Uuid
-  availabilityId String          @db.Uuid
-  challengerId   String          @db.Uuid
+  id             String   @id @default(uuid(7)) @db.Uuid
+  availabilityId String   @db.Uuid
+  challengerId   String   @db.Uuid
   // Becomes null if the challenger deletes the team. A match has its own copy.
-  teamId         String?         @db.Uuid
+  teamId         String?  @db.Uuid
   formatId       String
-  startsAt       DateTime        @db.Timestamptz(3) // the proposed time
-  status         ChallengeStatus @default(PENDING)
-  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  startsAt       DateTime @db.Timestamptz(3) // the proposed time
+  status         String   @default("PENDING") // ChallengeStatus in src/lib/enums.ts
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
 
   availability Availability @relation(fields: [availabilityId], references: [id])
   challenger   Player       @relation(fields: [challengerId], references: [id])

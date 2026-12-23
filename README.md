@@ -42,6 +42,12 @@ reload may not notice your changes.
 docker compose up
 ```
 
+Then, in a second terminal, create the database tables:
+
+```bash
+docker compose exec app npx prisma migrate dev
+```
+
 The first start takes a few minutes while dependencies install. Then open
 http://localhost:3000. http://localhost:3000/api/health checks that the app can
 reach the database.
@@ -57,7 +63,10 @@ Run these while the containers are up:
 | --- | --- |
 | Add a package | `docker compose exec app npm install <package>` |
 | Create and apply a migration after editing `prisma/schema.prisma` | `docker compose exec app npx prisma migrate dev --name <change>` |
+| Apply new migrations after pulling changes | `docker compose exec app npx prisma migrate dev` |
 | Regenerate the Prisma client | `docker compose exec app npx prisma generate` |
+| Run the tests | `docker compose exec app npm test` |
+| Refresh the Pokémon data from PvPoke | `docker compose exec app npm run data:refresh` |
 | Open a shell in the app container | `docker compose exec app bash` |
 | Open psql | `docker compose exec db psql -U scrims scrims` |
 | Follow the app logs | `docker compose logs -f app` |
@@ -68,3 +77,18 @@ built for Linux. If dependencies get out of sync, reset them with
 
 To browse the database with a GUI client (DBeaver, TablePlus and the like),
 connect to `localhost:5432` with the user, password and database from `.env`.
+
+## Game data
+
+Pokémon, moves and formats are JSON files in `src/data`, not database tables.
+Tables store their ids, and `src/lib/game-data` looks them up and validates teams.
+
+- **`pokemon.json`** is generated, so don't edit it by hand. `npm run data:refresh`
+  rebuilds it from [PvPoke](https://github.com/pvpoke/pvpoke), including every move
+  each Pokémon can learn. It warns if an id disappeared, because saved teams may use it.
+- **`formats.json`** is ours. To add a cup, add an entry with its `id`, `name` and
+  `cpLimit` (`null` for no limit), plus `allowed` or `banned` Pokémon ids if it needs
+  them. Mega and Primal forms are only legal with `"allowMega": true`. Then run the
+  tests, which check that every id exists.
+
+Pokémon data comes from PvPoke, used under the MIT license (`src/data/PVPOKE_LICENSE`).

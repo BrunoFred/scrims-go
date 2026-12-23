@@ -1,5 +1,9 @@
 // Prisma schema: https://pris.ly/d/prisma-schema
-// Add models below, then run `docker compose exec app npx prisma migrate dev --name <change>`.
+// After editing it, run `docker compose exec app npx prisma migrate dev --name <change>`.
+//
+// There are no tables for formats, Pokémon or moves. formatId, speciesId and the
+// move ids point into the JSON files in src/data. Postgres can't check them, so
+// validate with src/lib/game-data before saving.
 
 generator client {
   provider = "prisma-client"
@@ -8,4 +12,126 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+model Player {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  discordId   String  @unique
+  // Empty until the player fills in their profile after the first sign-in.
+  trainerName String?
+  friendCode  String?
+  isAdmin     Boolean @default(false)
+
+  teams          Team[]
+  availabilities Availability[]
+  challenges     Challenge[]
+  friendRequests Match[]        @relation("FriendRequestSender")
+  battleInvites  Match[]        @relation("BattleInviteSender")
+}
+
+model Team {
+  id       String @id @default(uuid(7)) @db.Uuid
+  playerId String @db.Uuid
+  formatId String
+  name     String
+
+  player     Player        @relation(fields: [playerId], references: [id])
+  pokemon    TeamPokemon[]
+  challenges Challenge[]
+
+  @@index([playerId])
+}
+
+model TeamPokemon {
+  id             String  @id @default(uuid(7)) @db.Uuid
+  teamId         String  @db.Uuid
+  slot           Int // 1 to 6, checked by the database
+  speciesId      String
+  cp             Int
+  fastMoveId     String
+  chargedMove1Id String
+  chargedMove2Id String?
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, slot])
+}
+
+enum AvailabilityStatus {
+  OPEN
+  MATCHED
+  CANCELLED
+}
+
+// A window of time in which a player can play.
+model Availability {
+  id       String             @id @default(uuid(7)) @db.Uuid
+  playerId String             @db.Uuid
+  startsAt DateTime           @db.Timestamptz(3)
+  endsAt   DateTime           @db.Timestamptz(3) // after startsAt, checked by the database
+  status   AvailabilityStatus @default(OPEN)
+
+  player     Player               @relation(fields: [playerId], references: [id])
+  formats    AvailabilityFormat[]
+  challenges Challenge[]
+
+  @@index([playerId])
+  @@index([status, endsAt])
+}
+
+// The formats a player offers in a window.
+model AvailabilityFormat {
+  availabilityId String @db.Uuid
+  formatId       String
+
+  availability Availability @relation(fields: [availabilityId], references: [id], onDelete: Cascade)
+
+  @@id([availabilityId, formatId])
+}
+
+enum ChallengeStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model Challenge {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  availabilityId String          @db.Uuid
+  challengerId   String          @db.Uuid
+  // Becomes null if the challenger deletes the team. A match has its own copy.
+  teamId         String?         @db.Uuid
+  formatId       String
+  startsAt       DateTime        @db.Timestamptz(3) // the proposed time
+  status         ChallengeStatus @default(PENDING)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+
+  availability Availability @relation(fields: [availabilityId], references: [id])
+  challenger   Player       @relation(fields: [challengerId], references: [id])
+  team         Team?        @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  match        Match?
+
+  @@index([availabilityId])
+  @@index([challengerId])
+  @@index([teamId])
+}
+
+model Match {
+  id                    String   @id @default(uuid(7)) @db.Uuid
+  challengeId           String   @unique @db.Uuid
+  // Copies of both teams (TeamSnapshot in src/lib/game-data/team.ts), so later
+  // edits or deletions don't change what the opponent sees.
+  challengerTeam        Json
+  ownerTeam             Json
+  friendRequestSenderId String   @db.Uuid
+  battleInviteSenderId  String   @db.Uuid
+  bestOf                Int      @default(3)
+  createdAt             DateTime @default(now()) @db.Timestamptz(3)
+
+  challenge           Challenge @relation(fields: [challengeId], references: [id])
+  friendRequestSender Player    @relation("FriendRequestSender", fields: [friendRequestSenderId], references: [id])
+  battleInviteSender  Player    @relation("BattleInviteSender", fields: [battleInviteSenderId], references: [id])
+
+  @@index([friendRequestSenderId])
+  @@index([battleInviteSenderId])
 }

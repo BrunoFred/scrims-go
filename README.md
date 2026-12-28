@@ -36,6 +36,14 @@ If you cloned inside WSL2, you can empty `WATCH_POLL_INTERVAL_MS` to turn off
 polling and save CPU. If the project is on a Windows drive, keep it set, or hot
 reload may not notice your changes.
 
+Sign-in uses Discord. Fill in these three values:
+
+1. `AUTH_SECRET`: the output of `openssl rand -base64 33`.
+2. `AUTH_DISCORD_ID` and `AUTH_DISCORD_SECRET`: create an application in the
+   [Discord Developer Portal](https://discord.com/developers/applications), then copy
+   the client ID and client secret from its OAuth2 page. On the same page, add the
+   redirect `http://localhost:3000/api/auth/callback/discord`.
+
 ### 3. Start it
 
 ```bash

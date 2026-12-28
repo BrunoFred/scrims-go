@@ -71,8 +71,8 @@ Run these while the containers are up:
 | What | Command |
 | --- | --- |
 | Add a package | `docker compose exec app npm install <package>` |
-| Create and apply a migration after editing `prisma/schema.prisma` | `docker compose exec app npx prisma migrate dev --name <change>` |
-| Apply new migrations after pulling changes | `docker compose exec app npx prisma migrate dev` |
+| Create and apply a migration after editing `prisma/schema.prisma` | `docker compose exec app npx prisma migrate dev --name <change>`, then `docker compose restart app` |
+| Apply new migrations after pulling changes | `docker compose exec app npx prisma migrate dev`, then `docker compose restart app` |
 | Regenerate the Prisma client | `docker compose exec app npx prisma generate` |
 | Run the tests | `docker compose exec app npm test` |
 | Refresh the Pokémon data from PvPoke | `docker compose exec app npm run data:refresh` |

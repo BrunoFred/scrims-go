@@ -22,7 +22,7 @@ test("parseProfile stores the friend code as digits, however it was typed", () =
 });
 
 test("parseProfile rejects bad names and friend codes", () => {
-  for (const name of ["", "As", "a".repeat(16), "Ash Ketchum"]) {
+  for (const name of ["", "As", "a".repeat(16), "Ash Ketchum", "\u200b\u200b\u200b", "Ash\0"]) {
     assert.ok(parse(name, "123456789012").errors.trainerName, name);
   }
   for (const code of ["", "12345678901", "1234567890123", "12345678901a"]) {

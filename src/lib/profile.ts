@@ -44,7 +44,8 @@ export function parseProfile(formData: FormData) {
   const values = { trainerName, friendCode, timeZone, country };
   const errors: Partial<typeof values> = {};
   // Loose on purpose: the game's exact naming rules aren't officially documented.
-  if (!/^\S{3,15}$/.test(trainerName)) {
+  // \p{C} is invisible characters, which would let a name look blank.
+  if (!/^[^\s\p{C}]{3,15}$/u.test(trainerName)) {
     errors.trainerName = "Use your in-game name: 3 to 15 characters, no spaces";
   }
   if (!/^\d{12}$/.test(friendCode)) {

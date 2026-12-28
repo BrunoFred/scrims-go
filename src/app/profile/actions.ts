@@ -12,7 +12,7 @@ export async function saveProfile(_previous: ProfileState, formData: FormData): 
 
   // Anyone can call an action directly, so the page's own check isn't enough.
   const session = await auth();
-  if (!session) return { ...profile, message: "Your session ended. Sign in again to save." };
+  if (!session) return { ...profile, message: "We couldn't confirm your sign-in. Try again, or sign in again." };
 
   if (Object.keys(profile.errors).length > 0) return profile;
 

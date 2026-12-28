@@ -20,6 +20,8 @@ model Player {
   // Empty until the player fills in their profile after the first sign-in.
   trainerName String?
   friendCode  String?
+  timeZone    String? // IANA name, such as America/Sao_Paulo
+  country     String? // ISO 3166 code, such as BR
   isAdmin     Boolean @default(false)
 
   teams          Team[]

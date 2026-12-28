@@ -41,7 +41,9 @@ async function UserMenu() {
 
   return (
     <div className="flex items-center gap-4 text-sm">
-      <span>{session.user.name}</span>
+      <Link href="/profile" className="underline-offset-4 hover:underline">
+        {session.user.name}
+      </Link>
       <form
         action={async () => {
           "use server";

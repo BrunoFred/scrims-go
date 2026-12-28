@@ -24,8 +24,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    // Decides what goes in the cookie. `account` is only present right after
-    // signing in, so the database isn't touched on every request.
+    // Decides what goes in the cookie. Runs on sign-in, when `account` is present,
+    // and again each time `auth()` reads the cookie.
     async jwt({ token, account }) {
       if (account) {
         const discordId = account.providerAccountId;
@@ -38,8 +38,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           select: { id: true },
         });
         token.sub = player.id;
+        return token;
       }
-      return token;
+      // The cookie lasts 30 days and can outlive the player. Null means signed out.
+      const player = await prisma.player.findUnique({
+        where: { id: token.sub },
+        select: { id: true },
+      });
+      return player && token;
     },
     // Decides what `auth()` returns, from what is in the cookie.
     session({ session, token }) {

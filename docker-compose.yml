@@ -10,6 +10,9 @@ services:
     environment:
       # Inside Docker the database is reached by its service name, "db".
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      # The address you open in the browser. Without it, Auth.js sends you back to
+      # 0.0.0.0, the address the dev server listens on, and sign-in breaks.
+      AUTH_URL: http://localhost:${APP_PORT:-3000}
     ports:
       - "${APP_PORT:-3000}:3000"
     volumes:

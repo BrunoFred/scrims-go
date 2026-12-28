@@ -15,8 +15,13 @@ declare module "next-auth" {
 // `auth()` returns it on the server, like Auth::user() in Laravel, or null.
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
-    // By default this also asks for the player's email, which we don't use.
-    Discord({ authorization: { params: { scope: "identify" } } }),
+    Discord({
+      // Discord names itself in the callback (`iss`), and Auth.js rejects the
+      // sign-in unless it knows which name to expect.
+      issuer: "https://discord.com",
+      // By default this also asks for the player's email, which we don't use.
+      authorization: { params: { scope: "identify" } },
+    }),
   ],
   callbacks: {
     // Decides what goes in the cookie. `account` is only present right after
@@ -27,7 +32,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const player = await prisma.player.upsert({
           where: { discordId },
           create: { discordId },
-          update: {},
+          // Not a no-op: with an empty update, Prisma searches and then inserts, so two
+          // first sign-ins at once would make one fail.
+          update: { discordId },
           select: { id: true },
         });
         token.sub = player.id;

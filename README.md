@@ -42,7 +42,8 @@ Sign-in uses Discord. Fill in these three values:
 2. `AUTH_DISCORD_ID` and `AUTH_DISCORD_SECRET`: create an application in the
    [Discord Developer Portal](https://discord.com/developers/applications), then copy
    the client ID and client secret from its OAuth2 page. On the same page, add the
-   redirect `http://localhost:3000/api/auth/callback/discord`.
+   redirect `http://localhost:3000/api/auth/callback/discord`. If you changed
+   `APP_PORT`, use that port instead of 3000.
 
 ### 3. Start it
 

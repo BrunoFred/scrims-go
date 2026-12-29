@@ -2,6 +2,7 @@ import { getFormat, getPokemon, isLegal } from "./index.ts";
 
 export const TEAM_SIZE = 6;
 const MIN_CP = 10; // The lowest CP a Pokémon can have in the game.
+const MAX_CP = 9999; // Above any real CP. The database column can't hold much larger numbers.
 
 export type TeamMember = {
   slot: number;
@@ -10,6 +11,7 @@ export type TeamMember = {
   fastMoveId: string;
   chargedMove1Id: string;
   chargedMove2Id: string | null;
+  isBestBuddy: boolean;
 };
 
 /** What Match.challengerTeam and Match.ownerTeam hold. */
@@ -38,15 +40,21 @@ export function validateTeam(formatId: string, team: TeamMember[]): TeamProblem[
     });
   }
 
+  const usedDex = new Set<number>();
+  let hasMega = false;
+  let hasBestBuddy = false;
   for (const member of team) {
     const { slot, cp, chargedMove1Id, chargedMove2Id } = member;
     const add = (message: string) => problems.push({ slot, message });
 
-    if (!Number.isInteger(cp) || cp < MIN_CP) {
-      add(`CP must be a whole number of at least ${MIN_CP}`);
+    if (!Number.isInteger(cp) || cp < MIN_CP || cp > MAX_CP) {
+      add(`CP must be a whole number from ${MIN_CP} to ${MAX_CP}`);
     } else if (format.cpLimit !== null && cp > format.cpLimit) {
       add(`CP is above the ${format.name} limit of ${format.cpLimit}`);
     }
+
+    if (member.isBestBuddy && hasBestBuddy) add("A team can only have one best buddy");
+    hasBestBuddy ||= member.isBestBuddy;
 
     const pokemon = getPokemon(member.speciesId);
     if (!pokemon) {
@@ -56,6 +64,13 @@ export function validateTeam(formatId: string, team: TeamMember[]): TeamProblem[
     if (!isLegal(pokemon, format)) {
       add(`${pokemon.name} is not allowed in ${format.name}`);
     }
+    // Every form of a Pokémon has the same Pokédex number.
+    if (usedDex.has(pokemon.dex)) {
+      add(`${pokemon.name} is repeated. Forms of the same Pokémon, such as Shadow, count as one`);
+    }
+    usedDex.add(pokemon.dex);
+    if (pokemon.mega && hasMega) add("A team can only have one Mega or Primal Pokémon");
+    hasMega ||= pokemon.mega === true;
     if (!pokemon.fastMoves.includes(member.fastMoveId)) {
       add(`${pokemon.name} can't use the fast move ${member.fastMoveId}`);
     }
@@ -86,6 +101,7 @@ export function toTeamSnapshot(team: TeamSnapshot): TeamSnapshot {
         fastMoveId: member.fastMoveId,
         chargedMove1Id: member.chargedMove1Id,
         chargedMove2Id: member.chargedMove2Id,
+        isBestBuddy: member.isBestBuddy,
       }))
       .sort((a, b) => a.slot - b.slot),
   };

@@ -41,6 +41,9 @@ async function UserMenu() {
 
   return (
     <div className="flex items-center gap-4 text-sm">
+      <Link href="/teams" className="underline-offset-4 hover:underline">
+        Teams
+      </Link>
       <Link href="/profile" className="underline-offset-4 hover:underline">
         {session.user.name}
       </Link>

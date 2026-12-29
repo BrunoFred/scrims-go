@@ -11,13 +11,26 @@ function member(slot: number, changes: Partial<TeamMember> = {}): TeamMember {
     fastMoveId: "SNARL",
     chargedMove1Id: "FOUL_PLAY",
     chargedMove2Id: "LAST_RESORT",
+    isBestBuddy: false,
     ...changes,
   };
 }
 
 /** A valid team, with changes applied to the Pokémon in slot 1. */
 function team(changes: Partial<TeamMember> = {}): TeamMember[] {
-  return [member(1, changes), ...[2, 3, 4, 5, 6].map((slot) => member(slot))];
+  const others = ["arcanine", "boltund", "dachsbun", "delcatty", "delphox"];
+  return [member(1, changes), ...others.map((id, i) => species(i + 2, id))];
+}
+
+/** A Pokémon with the first moves it can learn. */
+function species(slot: number, speciesId: string): TeamMember {
+  const { fastMoves, chargedMoves } = getPokemon(speciesId)!;
+  return member(slot, {
+    speciesId,
+    fastMoveId: fastMoves[0],
+    chargedMove1Id: chargedMoves[0],
+    chargedMove2Id: null,
+  });
 }
 
 const messages = (formatId: string, members: TeamMember[]) =>
@@ -59,6 +72,7 @@ test("enforces the CP limit of the format", () => {
   assert.deepEqual(messages("master", team({ cp: 4000 })), []);
   assert.equal(messages("great", team({ cp: 0 })).length, 1);
   assert.equal(messages("great", team({ cp: 1499.5 })).length, 1);
+  assert.equal(messages("master", team({ cp: 10000 })).length, 1);
 });
 
 test("enforces which Pokémon are legal", () => {
@@ -97,8 +111,33 @@ test("rejects unknown ids, wrong moves and repeated charged moves", () => {
 
 test("needs six Pokémon in slots 1 to 6", () => {
   assert.equal(messages("great", team().slice(0, 5)).length, 1);
-  assert.equal(messages("great", [...team(), member(7)]).length, 1);
+  assert.equal(messages("great", [...team(), species(7, "espeon")]).length, 1);
   assert.equal(messages("great", team({ slot: 2 })).length, 1);
+});
+
+test("rejects two of the same Pokémon, in any form", () => {
+  for (const id of ["arcanine", "arcanine_shadow", "arcanine_hisuian"]) {
+    const problems = validateTeam("great", team(species(1, id)));
+    assert.equal(problems.length, 1, id);
+    assert.equal(problems[0].slot, 2);
+    assert.match(problems[0].message, /^Arcanine is repeated/);
+  }
+});
+
+test("allows one Mega per team", () => {
+  const oneMega = team(species(1, "houndoom_mega"));
+  assert.deepEqual(messages("paw", oneMega), []);
+  assert.deepEqual(validateTeam("paw", oneMega.with(1, species(2, "manectric_mega"))), [
+    { slot: 2, message: "A team can only have one Mega or Primal Pokémon" },
+  ]);
+});
+
+test("allows one best buddy per team", () => {
+  const oneBuddy = team({ isBestBuddy: true });
+  assert.deepEqual(messages("great", oneBuddy), []);
+  assert.deepEqual(validateTeam("great", oneBuddy.with(3, { ...oneBuddy[3], isBestBuddy: true })), [
+    { slot: 4, message: "A team can only have one best buddy" },
+  ]);
 });
 
 test("a snapshot is an independent copy without database ids", () => {

@@ -53,6 +53,7 @@ model TeamPokemon {
   fastMoveId     String
   chargedMove1Id String
   chargedMove2Id String?
+  isBestBuddy    Boolean @default(false)
 
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
